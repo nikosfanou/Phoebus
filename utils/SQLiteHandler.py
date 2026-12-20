@@ -15,6 +15,8 @@ class SQLiteHandler():
         self._con = None
    
     def connect(self):
+        # create db folder if it does not exist
+        os.makedirs(os.path.dirname(self._db_path), exist_ok=True)
         # open db
         self._con = sqlite3.connect(self._db_path, timeout=600)
 
@@ -312,6 +314,15 @@ class SQLiteHandler():
         if not data:
             return None
         return data
+
+    
+    def get_latest_experiment_id(self):
+        query = "SELECT MAX(id) FROM experiments"
+        max_id = self.fetch_query(query=query)
+        if not max_id:
+            return None
+        return max_id[0]
+
     
     def get_used_domains_by_id(self, id):
         query = "SELECT example, crossexample FROM experiments WHERE id=%s" % str(id)

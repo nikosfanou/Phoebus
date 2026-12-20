@@ -2,6 +2,15 @@
 
 set -e
 
+# Directory containing this script
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Root directory of the artifact
+ARTIFACT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+# Run all setup commands from the artifact root
+cd "$ARTIFACT_DIR"
+
 # Install Prerequisities
 
 # Install Python
@@ -14,10 +23,19 @@ set -e
 ./scripts/install_apache.sh
 
 
-# Install Dependencies
+# Install dependencies:
+# 1. unzip: required by the browser installation script
+# 2. cloc: used by TestGenerator to count lines of code
+sudo apt install -y unzip cloc
 
-# Install cloc for counting lines of code on TestGenerator
-sudo apt install -y cloc
+# Install xvfb for virtual display
+if ! command -v Xvfb >/dev/null 2>&1; then
+    echo "Xvfb not found. Installing..."
+    sudo apt update
+    sudo apt install -y xvfb
+else
+    echo "Xvfb is already installed."
+fi
 
 # Install needed python packages
 python3 -m pip install -r requirements.txt
@@ -52,8 +70,27 @@ mkdir -p ./certs
 # Generate Certification Authority (CA)
 python3 env-setup.py --create_ca
 
-# Before running trust_ca.sh, we need to run mitmproxy once to generate its ca if not already generated
-timeout 1s mitmdump --set console_eventlog_verbosity=error --quiet
+# Start mitmproxy once to generate its CA certificate if needed.
+MITMDUMP="$HOME/.local/bin/mitmdump"
+
+if timeout 3s "$MITMDUMP" --set console_eventlog_verbosity=error --quiet; then
+    rc=0
+else
+    rc=$?
+fi
+
+if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then
+    echo "mitmdump: exited with code $rc"
+else
+    echo "mitmdump: ERROR: Exited with code $rc"
+    exit "$rc"
+fi
+
+# Verify that the expected CA certificate was actually generated.
+if [ ! -s "$HOME/.mitmproxy/mitmproxy-ca-cert.pem" ]; then
+    echo "ERROR: mitmproxy CA certificate was not generated."
+    exit 1
+fi
 
 # Add CA on browsers' trusted CA
 if ! dpkg -s libnss3-tools >/dev/null 2>&1; then
