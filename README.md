@@ -2,6 +2,24 @@
 
 Phoebus is a generic differential testing framework for uncovering security and functional bugs in web browsers.
 
+## Quick Navigation
+
+- [Phoebus](#phoebus)
+  - [Quick Navigation](#quick-navigation)
+  - [Repository Structure](#repository-structure)
+  - [Prerequisites](#prerequisites)
+  - [Installation](#installation)
+  - [Downloading Browsers and WebDrivers](#downloading-browsers-and-webdrivers)
+  - [Installing Browsers](#installing-browsers)
+  - [Running Phoebus](#running-phoebus)
+    - [1. Initialize a Test Case](#1-initialize-a-test-case)
+    - [2. Create a Configuration File](#2-create-a-configuration-file)
+    - [3. Create Templates and Generate Tests](#3-create-templates-and-generate-tests)
+    - [4. (Optional) Create a Selenium Automation Script](#4-optional-create-a-selenium-automation-script)
+    - [5. Execute the Test Case](#5-execute-the-test-case)
+    - [6. Analyze the Results](#6-analyze-the-results)
+  - [Documentation](#documentation)
+
 ## Repository Structure
 
 The main files and directories are organized as follows:
@@ -33,9 +51,9 @@ The main files and directories are organized as follows:
 
 Phoebus has been tested on **Ubuntu 22.04** with the following dependencies:
 
-* Python 3.10
-* Docker
-* Apache HTTP Server
+- Python 3.10
+- Docker
+- Apache HTTP Server
 
 ## Installation
 
@@ -192,3 +210,10 @@ python3 analyzer.py --experiments 1 --report-name csp-img-src
 ```
 
 The generated reports can then be used to identify behavioral differences across browsers and investigate potential security or functional issues.
+
+## Documentation
+
+For detailed instructions on configuring and using Phoebus, including
+the available configuration options, supported features, and test case
+creation workflow, please refer to the
+[Phoebus User Manual](docs/README.md).
